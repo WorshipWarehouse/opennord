@@ -10,10 +10,10 @@ import {
 import { useCloudSnapshot } from '@/lib/library/CloudSnapshotContext';
 import { useSoundRows } from '@/lib/library/useSoundRows';
 import { useImportedPresets } from '@/lib/library/useImportedPresets';
-import type { PresetKind } from '@/lib/clavia/preset-kind';
+import { modelHasPresets, type PresetKind } from '@/lib/clavia/preset-kind';
 import type { LibrarySource } from '@/lib/library/types';
 import { enumeratePresets } from '@/lib/device/presets';
-import { modelById } from '@/lib/clavia/partitions';
+import { identifyDevice } from '@/lib/device/connect-probe';
 import { useListFilters } from '@/lib/library/useListFilters';
 
 // A device preset has its kind but no file tag; organ and synth presets of one name are not the same sound.
@@ -22,7 +22,7 @@ const PRESET_ROWS = { typeOf: (e: PresetEntry) => e.kind };
 /** Merges device + folder presets into one filtered/sorted list and owns the
  *  Presets-screen view state. Mirrors useSamplesStateValue, recognition-only. */
 function usePresetsStateValue() {
-  const { session, presetEntries, setPresetEntries } = useDevice();
+  const { session, productId, presetEntries, setPresetEntries } = useDevice();
   const folder = useFolder();
   const prefs = usePresetsPrefs();
   const imported = useImportedPresets();
@@ -31,18 +31,24 @@ function usePresetsStateValue() {
   const [generation, setGeneration] = useState<PresetGeneration | 'all'>('all');
   const [query, setQuery] = useState('');
 
-  // Lazily enumerate the device preset partitions on connect. Stage 4 only: its
-  // preset indices (7/8/9) hold programs, Live or settings on other models, which
-  // would be listed here as presets. Best-effort; absent partitions are skipped
-  // inside enumeratePresets.
+  // The connected Nord's model, when it is a Stage-line board whose presets this
+  // browser lists (Stage 2, 2 EX, 3, 4). A connection carries only the product id.
+  const connected = identifyDevice(productId).model;
+  const model = connected && modelHasPresets(connected.id) ? connected : undefined;
+
+  // Lazily enumerate the device preset partitions on connect: Stage 4's Organ,
+  // Piano and Synth banks, the Stage 3 Synth bank (partition 8, `.ns3y`) and the
+  // Stage 2 Synth bank. Each index comes from the model's own partition registry
+  // (see presetPartitionIndex); a partition that is absent is skipped inside
+  // enumeratePresets. Best-effort.
   useEffect(() => {
-    if (!session?.stage4Layout) return;
+    if (!session || !model) return;
     let cancelled = false;
-    enumeratePresets(session, modelById('stage-4')!)
+    enumeratePresets(session, model)
       .then((g) => { if (!cancelled) setPresetEntries(g); })
       .catch(() => { /* unsupported — leave empty */ });
     return () => { cancelled = true; };
-  }, [session, setPresetEntries]);
+  }, [session, model, setPresetEntries]);
 
   const nordPresets = useMemo(() => presetEntriesFromDevice(presetEntries), [presetEntries]);
   useReportRepeatedIds('preset', nordPresets);

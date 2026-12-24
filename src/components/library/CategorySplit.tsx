@@ -5,7 +5,7 @@ import { useLeaveEntry } from './openEntry';
 
 /**
  * Shared master/detail shell for every Library category (Programs, Presets,
- * User Samples, Piano Samples). Each `*Split` hand-rolled the same responsive
+ * Songs, User Samples, Piano Samples). Each `*Split` hand-rolled the same responsive
  * branch — wide: list beside detail via `SplitView`; narrow: one pane at a
  * time with a "← back" button above the detail — which let them drift (back
  * labels, whether the empty pane rendered). This owns that branch; a category

@@ -30,3 +30,14 @@ and model.
 
 Open a preset to see its settings. Some are recognised but not yet shown in
 detail. Presets can be saved to your computer, but not sent to the Nord yet.
+
+## Songs
+
+**Songs** lists the Songs on a connected **Nord Stage 3** (`.ns3s`), the same
+Songs bank Nord Sound Manager shows. Open a Song to read the programs it
+references from the keyboard: each is a link to its page in **Programs** when
+the program is on your Nord, where you can see its sound, save it or convert it
+for other hardware. **Save to computer** downloads the `.ns3s` file.
+
+Songs are read-only for now: OpenNord does not edit a Song or send one to the
+Nord.

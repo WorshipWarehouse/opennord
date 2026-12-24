@@ -2,7 +2,7 @@
  * The ⌘K palette's search: what can be jumped to, and how a query ranks it.
  * Pure, so the ranking is tested without rendering.
  */
-export type CommandGroup = 'Pages' | 'Programs' | 'Presets' | 'Samples' | 'Pianos';
+export type CommandGroup = 'Pages' | 'Programs' | 'Presets' | 'Songs' | 'Samples' | 'Pianos';
 
 export interface Command {
   id: string;
@@ -15,7 +15,7 @@ export interface Command {
   run: () => void;
 }
 
-const GROUP_ORDER: Record<CommandGroup, number> = { Pages: 0, Programs: 1, Presets: 2, Samples: 3, Pianos: 4 };
+const GROUP_ORDER: Record<CommandGroup, number> = { Pages: 0, Programs: 1, Presets: 2, Songs: 3, Samples: 4, Pianos: 5 };
 
 const SEP = /[\s\-_:·/(]/;
 
@@ -41,7 +41,7 @@ function textOf(c: Command): string {
 /**
  * Every word of the query must appear in the label (or its keywords). The best
  * `limit` matches are kept (better match, then shorter label), then listed by
- * group — pages, programs, presets, samples, pianos — best first within each,
+ * group — pages, programs, presets, songs, samples, pianos — best first within each,
  * so every group heading appears once. With no query, only the pages: the
  * palette then works as a menu.
  */
