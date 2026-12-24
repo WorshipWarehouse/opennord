@@ -21,7 +21,7 @@ function render(path: string, opts: { caps?: Partial<Capabilities>; sources?: So
       <Rail
         path={path}
         onNavigate={() => {}}
-        counts={{ programs: 384, presets: 12, samples: 41, pianos: 18 }}
+        counts={{ programs: 384, presets: 12, songs: 2, samples: 41, pianos: 18 }}
         sources={opts.sources ?? []}
         activeSource={opts.activeSource ?? 'all'}
         onPickSource={() => {}}
@@ -39,7 +39,7 @@ describe('Rail', () => {
 
   it('lists the library with counts, then the tools', () => {
     const html = render('/library/programs');
-    for (const label of ['Programs', 'Presets', 'User Samples', 'Piano Samples', 'Device', 'Compatibility', 'Contribute']) {
+    for (const label of ['Programs', 'Presets', 'Songs', 'User Samples', 'Piano Samples', 'Device', 'Compatibility', 'Contribute']) {
       expect(html).toContain(`>${label}<`);
     }
     expect(html).toContain('>384<');
@@ -47,6 +47,8 @@ describe('Rail', () => {
 
   it('marks the open list, including below it', () => {
     expect(buttonFor(render('/library/samples'), 'User Samples')).toContain('aria-current="page"');
+    expect(buttonFor(render('/library/songs'), 'Songs')).toContain('aria-current="page"');
+    expect(buttonFor(render('/library/songs/nord-song%3A9%3AA%3A12'), 'Songs')).toContain('aria-current="page"');
     expect(buttonFor(render('/library/programs/local:abc'), 'Programs')).toContain('aria-current="page"');
   });
 

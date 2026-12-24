@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { router } from './router';
 import { LibraryIndexRoute, ProgramsRoute } from './routes/library';
 import { PresetsRoute } from './routes/presets';
+import { SongsRoute } from './routes/songs';
 import { PianosRoute } from './routes/pianos';
 import { SamplesRoute, SamplesRedirectRoute } from './routes/samples';
 import { DeviceRoute } from './routes/device';
@@ -16,6 +17,7 @@ describe('router', () => {
     // Each list is one route with an optional id: the list, or an entry open beside it.
     expect(ProgramsRoute.path).toBe('library/programs/{-$programId}');
     expect(PresetsRoute.path).toBe('library/presets/{-$presetId}');
+    expect(SongsRoute.path).toBe('library/songs/{-$songId}');
     expect(PianosRoute.path).toBe('library/pianos/{-$pianoId}');
     expect(SamplesRedirectRoute.path).toBe('samples');
     expect(SamplesRoute.path).toBe('library/samples/{-$sampleId}');
@@ -31,6 +33,9 @@ describe('router', () => {
     expect(match('/library/presets')?.routeId).toBe(PresetsRoute.id);
     expect(match('/library/presets/folder%3Aa.ns4o')?.routeId).toBe(PresetsRoute.id);
     expect(match('/library/presets/folder%3Aa.ns4o')?.params).toMatchObject({ presetId: 'folder:a.ns4o' });
+    expect(match('/library/songs')?.routeId).toBe(SongsRoute.id);
+    expect(match('/library/songs/nord-song%3A9%3AA%3A12')?.routeId).toBe(SongsRoute.id);
+    expect(match('/library/songs/nord-song%3A9%3AA%3A12')?.params).toMatchObject({ songId: 'nord-song:9:A:12' });
   });
 
   it('is configured with a hash history (Capacitor-safe)', async () => {

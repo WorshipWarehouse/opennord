@@ -5,6 +5,7 @@ import { LibraryIndexRoute, ProgramsRoute } from '@/routes/library';
 import { SamplesRoute, SamplesRedirectRoute } from '@/routes/samples';
 import { BuildSampleRoute } from '@/routes/build-sample';
 import { PresetsRoute } from '@/routes/presets';
+import { SongsRoute } from '@/routes/songs';
 import { PianosRoute } from '@/routes/pianos';
 import { DeviceRoute } from '@/routes/device';
 import { AboutRoute } from '@/routes/about';
@@ -18,7 +19,7 @@ export function createAppRouter(extra: AnyRoute[] = []) {
     HomeRoute,
     LibraryIndexRoute, ProgramsRoute,
     SamplesRedirectRoute, SamplesRoute, BuildSampleRoute,
-    PresetsRoute, PianosRoute, DeviceRoute, CompatibilityRoute, AboutRoute,
+    PresetsRoute, SongsRoute, PianosRoute, DeviceRoute, CompatibilityRoute, AboutRoute,
     ...RE_ROUTES,
     ...extra,
   ]);

@@ -7,6 +7,7 @@ import { CloudSnapshotProvider } from './lib/library/CloudSnapshotContext';
 import { LibraryProvider } from './lib/library/LibraryContext';
 import { SamplesProvider } from './lib/library/SamplesContext';
 import { PresetsProvider } from './lib/library/PresetsContext';
+import { SongsProvider } from './lib/library/SongsContext';
 import { PianosProvider } from './lib/library/PianosContext';
 import type { AppRouter } from './router';
 
@@ -19,9 +20,11 @@ export function App({ router }: { router: AppRouter }) {
             <LibraryProvider>
               <SamplesProvider>
                 <PresetsProvider>
-                  <PianosProvider>
-                    <RouterProvider router={router} />
-                  </PianosProvider>
+                  <SongsProvider>
+                    <PianosProvider>
+                      <RouterProvider router={router} />
+                    </PianosProvider>
+                  </SongsProvider>
                 </PresetsProvider>
               </SamplesProvider>
             </LibraryProvider>

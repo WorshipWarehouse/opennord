@@ -1,6 +1,6 @@
 import type { NavTo } from '../../components/shell/nav';
 
-export type CategoryId = 'programs' | 'pianos' | 'samples' | 'presets';
+export type CategoryId = 'programs' | 'pianos' | 'samples' | 'presets' | 'songs';
 
 interface CategoryBase { id: CategoryId; label: string; /** Where space is tight (the phone tabs). */ short: string }
 /** A browsable Library category. The rail/routing read this list — never a hardcoded set.
@@ -13,6 +13,7 @@ export type LibraryCategory =
 export const LIBRARY_CATEGORIES: LibraryCategory[] = [
   { id: 'programs', label: 'Programs',      short: 'Programs', path: '/library/programs', ready: true },
   { id: 'presets',  label: 'Presets',       short: 'Presets',  path: '/library/presets',  ready: true },
+  { id: 'songs',    label: 'Songs',         short: 'Songs',    path: '/library/songs',    ready: true },
   { id: 'samples',  label: 'User Samples',  short: 'Samples',  path: '/library/samples',  ready: true },
   { id: 'pianos',   label: 'Piano Samples', short: 'Pianos',   path: '/library/pianos',   ready: true },
 ];
