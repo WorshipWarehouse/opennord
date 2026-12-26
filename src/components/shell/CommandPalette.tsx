@@ -7,6 +7,7 @@ import { SOURCE_LABEL, type LibrarySource } from '../../lib/library/types';
 import { useLibraryData } from '../../lib/library/LibraryContext';
 import { foundOn, nordSlotOf } from '../../lib/library/found-on';
 import { usePresetsData } from '../../lib/library/PresetsContext';
+import { useSongsData } from '../../lib/library/SongsContext';
 import { useSamplesData } from '../../lib/library/SamplesContext';
 import { usePianosData } from '../../lib/library/PianosContext';
 import { useOpenEntry } from '../library/openEntry';
@@ -19,7 +20,7 @@ import { groupLabel, rowActive } from './styles';
 const hint = (e: { slot?: string; source: LibrarySource; sources?: LibrarySource[] }) =>
   e.slot ?? foundOn(e).map((s) => SOURCE_LABEL[s]).join(' · ');
 
-/** Everything the palette can jump to: the pages, then every program, preset, sample and piano. */
+/** Everything the palette can jump to: the pages, then every program, preset, song, sample and piano. */
 function useCommands(): Command[] {
   const navigate = useNavigate();
   const tools = useTools();
@@ -27,15 +28,17 @@ function useCommands(): Command[] {
   const open = useOpenEntry();
   const { rows: programs, ensureListed } = useLibraryData();
   const presets = usePresetsData();
+  const songs = useSongsData();
   const samples = useSamplesData();
   const pianos = usePianosData();
   // Only the (memoised) lists and their stable callbacks go into the memo, so a
   // provider update that doesn't touch the lists keeps the same commands.
   const lists = useMemo(() => [
     { group: 'Presets' as const, all: presets.rows, ensureListed: presets.ensureListed, open: open.preset },
+    { group: 'Songs' as const, all: songs.rows, ensureListed: songs.ensureListed, open: open.song },
     { group: 'Samples' as const, all: samples.rows, ensureListed: samples.ensureListed, open: open.sample },
     { group: 'Pianos' as const, all: pianos.rows, ensureListed: pianos.ensureListed, open: open.piano },
-  ], [open, presets.rows, presets.ensureListed, samples.rows, samples.ensureListed, pianos.rows, pianos.ensureListed]);
+  ], [open, presets.rows, presets.ensureListed, songs.rows, songs.ensureListed, samples.rows, samples.ensureListed, pianos.rows, pianos.ensureListed]);
 
   return useMemo(() => {
     const pages: Command[] = [
@@ -69,7 +72,7 @@ function useCommands(): Command[] {
 }
 
 /**
- * ⌘K: jump to any page, program, preset, sample or piano by typing part of its
+ * ⌘K: jump to any page, program, preset, song, sample or piano by typing part of its
  * name. ↑/↓ move, Enter opens, Escape closes. With nothing typed it lists the
  * pages, so on a phone it doubles as the "more" menu.
  */

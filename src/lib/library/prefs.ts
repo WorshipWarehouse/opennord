@@ -17,6 +17,9 @@ export type PresetSort = 'default' | 'name' | 'size';
 /** Piano browse sort — pianos are resources: name + size. */
 export type PianoSort = 'default' | 'name' | 'size';
 
+/** Song browse sort — Songs have name only. */
+export type SongSort = 'default' | 'name';
+
 interface PersistedPrefs<S extends string> {
   sort: S;
   favorites: string[];
@@ -105,4 +108,13 @@ export type PianosPrefsApi = PrefsApi<PianoSort>;
 /** Pianos view prefs — persisted under `opennord.pianos.prefs`. */
 export function usePianosPrefs(): PianosPrefsApi {
   return usePrefs('opennord.pianos.prefs', parsePianoSort);
+}
+
+export const parseSongSort = (raw: unknown): SongSort => (raw === 'name' ? 'name' : 'default');
+
+export type SongsPrefsApi = PrefsApi<SongSort>;
+
+/** Songs view prefs — persisted under `opennord.songs.prefs`. */
+export function useSongsPrefs(): SongsPrefsApi {
+  return usePrefs('opennord.songs.prefs', parseSongSort);
 }

@@ -3,8 +3,8 @@ import { Button } from '../ui';
 import { EmptyNote } from './EmptyNote';
 
 /**
- * Consistent empty state for every Library category (Programs, Presets, User
- * Samples, Piano Samples). Each screen used to hand-write its own copy, which
+ * Consistent empty state for every Library category (Programs, Presets, Songs,
+ * User Samples, Piano Samples). Each screen used to hand-write its own copy, which
  * drifted ("No samples match." vs "No pianos match your filter.") and, worse,
  * Programs showed its first-run onboarding even when a search had simply hidden
  * everything. This splits the two cases: when a filter is active and hiding all
@@ -12,7 +12,7 @@ import { EmptyNote } from './EmptyNote';
  * category is genuinely empty, it falls back to onboarding `children`.
  */
 export function LibraryEmpty({ noun, filtered, onClear, children }: {
-  /** Singular category noun, e.g. "program", "preset", "sample", "piano". */
+  /** Singular category noun, e.g. "program", "preset", "song", "sample", "piano". */
   noun: string;
   /** True when a query/facet is active and hiding every entry. */
   filtered: boolean;

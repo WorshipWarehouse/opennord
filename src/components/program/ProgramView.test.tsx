@@ -438,6 +438,7 @@ describe('ProgramView (integration)', () => {
     frameNs3Body(ns3f); // body framed as the firmware writes it; fields zero → panel A
     const html = renderToStaticMarkup(<ProgramView program={parseNs4Program(ns3f)} />);
     expect(html).toContain('PANEL A'); // the Stage 3 panel band (rich per-engine view)
+    expect(html).toContain('Convert to MainStage'); // MainStage kit button sits above the view
     expect(html).toContain('v3.04');   // header still surfaces the decoded version
     // Its effects are on the shared panel: a row for the panel, no chip row.
     expect(html).toContain('ps-fxgroup');

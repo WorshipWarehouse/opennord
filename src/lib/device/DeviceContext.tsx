@@ -3,6 +3,7 @@ import type { NordSession } from './session';
 import type { ProgramEntry } from './transfer';
 import type { PartitionCapacity } from './capacity';
 import type { PresetGroup } from './presets';
+import type { SongListing } from './songs';
 import { enumeratePrograms } from './transfer';
 import { readPartitionCapacity } from './capacity';
 
@@ -18,6 +19,9 @@ interface DeviceState {
   /** Preset groups enumerated from the device (organ/piano/synth partitions). */
   presetEntries: PresetGroup[];
   setPresetEntries: (g: PresetGroup[]) => void;
+  /** The Stage 3's Songs bank enumerated from the device (partition 9), or null until read. */
+  songEntries: SongListing | null;
+  setSongEntries: (s: SongListing | null) => void;
   /** User Piano Library files enumerated from the device (partition 1). */
   pianoEntries: ProgramEntry[];
   setPianoEntries: (e: ProgramEntry[]) => void;
@@ -64,6 +68,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<ProgramEntry[]>([]);
   const [sampleEntries, setSampleEntries] = useState<ProgramEntry[]>([]);
   const [presetEntries, setPresetEntries] = useState<PresetGroup[]>([]);
+  const [songEntries, setSongEntries] = useState<SongListing | null>(null);
   const [pianoEntries, setPianoEntries] = useState<ProgramEntry[]>([]);
   const [deviceName, setDeviceName] = useState('');
   const [productId, setProductId] = useState(0);
@@ -94,7 +99,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     // Release the USB interface, or the next connect fails "busy" as if NSM
     // held the device. Best-effort: the state reset must not hinge on it.
     void s?.close().catch(() => undefined);
-    setSession(null); setEntries([]); setSampleEntries([]); setPresetEntries([]); setPianoEntries([]); setDeviceName(''); setProductId(0); setCapacity(null);
+    setSession(null); setEntries([]); setSampleEntries([]); setPresetEntries([]); setSongEntries(null); setPianoEntries([]); setDeviceName(''); setProductId(0); setCapacity(null);
   }, []);
 
   const markLost = useCallback((s: NordSession, message: string) => {
@@ -118,6 +123,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
     session, entries, deviceName, productId,
     sampleEntries, setSampleEntries,
     presetEntries, setPresetEntries,
+    songEntries, setSongEntries,
     pianoEntries, setPianoEntries,
     capacity, setCapacity,
     // A new connection starts without the last Nord's per-device state (sample,
@@ -130,7 +136,7 @@ export function DeviceProvider({ children }: { children: ReactNode }) {
       // An unplugged Nord: without this the lists stay up as if it were still there.
       s.onLost(() => markLost(s, UNPLUGGED_MESSAGE));
       setSession(s); setEntries(e); setDeviceName(name); setProductId(pid);
-      setSampleEntries([]); setPresetEntries([]); setPianoEntries([]); setCapacity(null);
+      setSampleEntries([]); setPresetEntries([]); setSongEntries(null); setPianoEntries([]); setCapacity(null);
     },
     setEntries,
     refresh,

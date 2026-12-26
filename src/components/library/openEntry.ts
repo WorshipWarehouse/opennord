@@ -38,6 +38,7 @@ export function useOpenEntry() {
       // `search: true` keeps the list's ?source= filter as the program opens.
       program: (e: LibraryEntry) => navigate({ to: '/library/programs/{-$programId}', params: { programId: e.id }, search: true, ...how('/library/programs') }),
       preset: (id: string) => navigate({ to: '/library/presets/{-$presetId}', params: { presetId: id }, ...how('/library/presets') }),
+      song: (id: string) => navigate({ to: '/library/songs/{-$songId}', params: { songId: id }, ...how('/library/songs') }),
       sample: (id: string) => navigate({ to: '/library/samples/{-$sampleId}', params: { sampleId: id }, ...how('/library/samples') }),
       piano: (id: string) => navigate({ to: '/library/pianos/{-$pianoId}', params: { pianoId: id }, ...how('/library/pianos') }),
     };

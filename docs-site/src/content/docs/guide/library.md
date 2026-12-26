@@ -1,15 +1,16 @@
 ---
 title: The Library
-description: Bring your programs, presets, samples and pianos into OpenNord from files, a folder or your Nord, and find them again.
+description: Bring your programs, presets, songs, samples and pianos into OpenNord from files, a folder or your Nord, and find them again.
 sidebar:
   order: 1
 ---
 
-The **Library** is OpenNord's home. It has four lists, in the rail on the left
+The **Library** is OpenNord's home. It has five lists, in the rail on the left
 (or the tabs at the bottom on a phone):
 
 - **Programs**
 - **Presets**: organ, piano and synth presets
+- **Songs**: Stage 3 `.ns3s` songs, read from a connected Nord
 - **User Samples**: `.nsmp`, `.nsmp3`, `.nsmp4`
 - **Piano Samples**: `.npno` pianos
 
@@ -80,9 +81,9 @@ device's own storage.
 
 ### From your Nord
 
-[Connect your Nord](/docs/guide/connect/) and its programs, samples and pianos join the
-lists under **On Nord**. The same program in a folder and on the Nord shows as
-one row.
+[Connect your Nord](/docs/guide/connect/) and its programs, presets, songs,
+samples and pianos join the lists under **On Nord**. The same program in a folder
+and on the Nord shows as one row.
 
 ## Find things
 

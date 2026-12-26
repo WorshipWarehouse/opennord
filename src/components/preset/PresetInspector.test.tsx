@@ -9,20 +9,41 @@ import type { PresetEntry } from '@/lib/library/preset-entries';
 
 const navigate = vi.fn();
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }));
+vi.mock('@/lib/device/presets', () => ({ pullPreset: vi.fn() }));
 
+import { pullPreset } from '@/lib/device/presets';
+import type { NordSession } from '@/lib/device/session';
+import { ns3SynthFile, ns3SynthPresetFile } from '@/lib/ns3/file.synth';
 import { PresetInspector } from './PresetInspector';
 
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-// A header-only Stage 3 synth preset: recognized, with no reader (the panel says so).
+// A header-only Stage 3 synth preset: recognized by the Stage 3 reader, whose body is too short to draw (the panel says so).
 const bytes = buildCbinHeader({ formatType: 1, tag: 'ns3y', bank: 0, location: 0, category: 0, versionRaw: 300 });
 const file: PresetEntry = { id: 'folder:Lead.ns3y', name: 'Lead', source: 'local', kind: 'synth-preset', bytes };
 const onNord: PresetEntry = { id: 'nord-preset:2:A:1', name: 'Lead', source: 'nord', kind: 'synth-preset', slot: 'A:1' };
+const onNordDevice: PresetEntry = {
+  ...onNord, id: 'nord-preset:8:A:1', partition: 8, typeLabel: '.ns3y', generation: 'Stage 3',
+  device: { bank: 0, slot: 0, name: 'Lead', categoryId: 0, version: 300, sizeBytes: 100, fourcc: 'ns3y' },
+};
+const fakeSession = {} as NordSession;
+const NOT_LAID_OUT = /can.t open this Nord Stage 3 synth preset/i;
+/** A laid-out Stage 3 synth preset body, as pulled off the Nord: the synth card draws from it. */
+const synthPreset = ns3SynthPresetFile(ns3SynthFile({ 'synthA.oscBank': 0, 'synthA.oscWave': 1, 'synthA.fltType': 1 }));
+const SYNTH_CARD_NOTE = /A Nord Stage 3 synth preset holds the synth.s own settings/i;
 const community = { community: { available: true }, auth: { ...localAuth, available: true } };
 /** The desktop app with the community turned on: browsing, but no way to sign in. */
 const browseOnly = { community: { available: true, optIn: { on: true, set: () => {} } } };
 
 describe('PresetInspector', () => {
+  it('offers Convert to MainStage for a readable Stage 3 synth preset, not for one it cannot open', () => {
+    render(<PresetInspector entry={{ ...file, id: 'folder:Pad.ns3y', name: 'Pad', bytes: synthPreset }} session={null} />);
+    expect(screen.getByRole('button', { name: 'Convert to MainStage' })).toBeInTheDocument();
+    cleanup();
+    render(<PresetInspector entry={file} session={null} />);
+    expect(screen.queryByRole('button', { name: 'Convert to MainStage' })).not.toBeInTheDocument();
+  });
+
   it('shares a preset file to the community, opening the share form on it', () => {
     render(<CapabilitiesProvider value={community}><PresetInspector entry={file} session={null} /></CapabilitiesProvider>);
     fireEvent.keyDown(screen.getByRole('button', { name: 'More actions' }), { key: 'Enter' });
@@ -70,6 +91,40 @@ describe('PresetInspector', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Keep a copy' }));
     expect(onKeep).toHaveBeenCalledTimes(1);
   });
+  it('reads a preset on the Nord when it is opened, and draws its synth card once the bytes arrive', async () => {
+    vi.mocked(pullPreset).mockResolvedValueOnce(synthPreset);
+    render(<PresetInspector entry={onNordDevice} session={fakeSession} />);
+    expect(pullPreset).toHaveBeenCalledWith(fakeSession, onNordDevice.device, 8);
+    expect(await screen.findByText(SYNTH_CARD_NOTE)).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText(NOT_LAID_OUT)).not.toBeInTheDocument();
+    expect(pullPreset).toHaveBeenCalledTimes(1);
+  });
+
+  it('says it is reading while the Nord has not answered yet', () => {
+    vi.mocked(pullPreset).mockReturnValueOnce(new Promise<Uint8Array>(() => {}));
+    render(<PresetInspector entry={onNordDevice} session={fakeSession} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/reading this preset from your nord/i);
+  });
+
+  it('says when a preset could not be read from the Nord, and reads it again only on Try again', async () => {
+    vi.mocked(pullPreset).mockRejectedValueOnce(new Error('FileOpen failed (status 1)')).mockResolvedValueOnce(bytes);
+    render(<PresetInspector entry={onNordDevice} session={fakeSession} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/FileOpen failed/);
+    expect(pullPreset).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText(NOT_LAID_OUT)).toBeInTheDocument();
+    expect(pullPreset).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not read from the Nord for a preset that already has bytes, or with no Nord connected', () => {
+    render(<PresetInspector entry={file} session={fakeSession} />);
+    cleanup();
+    render(<PresetInspector entry={onNordDevice} session={null} />);
+    expect(pullPreset).not.toHaveBeenCalled();
+    expect(screen.getByText(/recognized but not opened in detail/i)).toBeInTheDocument();
+  });
+
   it('shares the local copy of a merged preset, and says where it is found', () => {
     const merged: PresetEntry = { ...file, fingerprint: 'y1', sources: ['local', 'cloud'], members: [{ id: file.id, source: 'local', name: 'Lead' }, { id: 'cloud:y1', source: 'cloud', name: 'Lead' }] };
     render(<CapabilitiesProvider value={community}><PresetInspector entry={merged} session={null} /></CapabilitiesProvider>);

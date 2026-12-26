@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { presetFilename, type PresetEntry } from '@/lib/library/preset-entries';
 import { copyHere, foundOn } from '@/lib/library/found-on';
 import { SOURCE_LABEL } from '@/lib/library/types';
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui';
 import { pullPreset } from '@/lib/device/presets';
 import { downloadBytes } from '@/lib/download';
 import type { NordSession } from '@/lib/device/session';
+import type { ProgramEntry } from '@/lib/device/transfer';
 import { getErrorMessage } from '../../lib/errors';
 import { useAsyncAction } from '../../hooks/useAsyncAction';
 import { ItemActions } from '../library/ItemActions';
@@ -17,9 +19,10 @@ const KIND_LABEL: Record<PresetEntry['kind'], string> = {
   'organ-preset': 'Organ preset', 'piano-preset': 'Piano preset', 'synth-preset': 'Synth preset',
 };
 
-/** Preset detail: for Stage 4 organ/piano/synth presets we have the bytes for,
- *  the sound drawn as its engine panel (the Program view's cards) with the full
- *  parameter list behind a drawer; otherwise metadata + download. */
+/** Preset detail: for a preset with bytes we have — on this computer, or read
+ *  off the Nord when it is opened — the sound drawn as its engine panel (the
+ *  Program view's cards), or as its model's synth card for a Stage 3 / Stage 2
+ *  synth preset; otherwise metadata + download. */
 export function PresetInspector({ entry, session, cloud, onKeepCopy }: {
   entry: PresetEntry;
   session: NordSession | null;
@@ -37,13 +40,45 @@ export function PresetInspector({ entry, session, cloud, onKeepCopy }: {
   // A cloud-only preset is fetched when it's shown; a fetch that failed waits for Try again.
   const cloudRead = useCloudRead(entry, cloud);
 
+  // A preset still on the Nord has no bytes until it is read off the keyboard.
+  // Opening it reads it once into the panel (a failed read waits for Try again);
+  // Save then uses the bytes already read.
+  const device = entry.device;
+  const partition = entry.partition;
+  const needsPull = entry.bytes === undefined && device !== undefined && partition !== undefined && session !== null;
+  const [pulled, setPulled] = useState<{ id: string; bytes: Uint8Array } | null>(null);
+  const [readError, setReadError] = useState<{ id: string; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const pulledBytes = pulled?.id === entry.id ? pulled.bytes : undefined;
+  const errorForEntry = readError?.id === entry.id ? readError.message : undefined;
+  // The read under way (or done) for this preset: one pull per open, even when
+  // React runs the effect twice in development (StrictMode); Try again starts a new one.
+  const jobRef = useRef<{
+    id: string; session: NordSession; device: ProgramEntry; partition: number; retry: number; promise: Promise<Uint8Array>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!needsPull || !device || partition === undefined || !session) return;
+    let live = true;
+    const id = entry.id;
+    const prev = jobRef.current;
+    const job = prev && prev.id === id && prev.session === session && prev.device === device
+      && prev.partition === partition && prev.retry === retry
+      ? prev
+      : { id, session, device, partition, retry, promise: pullPreset(session, device, partition) };
+    jobRef.current = job;
+    setReadError(null);
+    job.promise
+      .then((bytes) => { if (live) setPulled({ id, bytes }); })
+      .catch((e: unknown) => { if (live) setReadError({ id, message: getErrorMessage(e) }); });
+    return () => { live = false; };
+  }, [needsPull, device, partition, session, entry.id, retry]);
+
   async function download() {
     if (busy) return;
     await run(async () => {
-      const bytes = entry.bytes
-        ?? (entry.device && entry.partition != null && session
-          ? await pullPreset(session, entry.device, entry.partition)
-          : null);
+      const bytes = entry.bytes ?? pulledBytes
+        ?? (device && partition !== undefined && session ? await pullPreset(session, device, partition) : null);
       if (!bytes) throw new Error(entry.source === 'cloud' ? 'it hasn’t arrived from the cloud yet.' : 'Connect your Nord to save this preset.');
       downloadBytes(bytes, presetFilename(entry, bytes));
     }, (e) => `Couldn't save ${entry.name}: ${getErrorMessage(e)}`);
@@ -79,7 +114,14 @@ export function PresetInspector({ entry, session, cloud, onKeepCopy }: {
             <Button variant="secondary" onClick={cloudRead.retry}>Try again</Button>
           </div>
         ) : <p role="status" className="ps-sub">Fetching from the cloud…</p>
-      ) : <PresetPanel bytes={entry.bytes} />}
+      ) : needsPull && errorForEntry ? (
+        <div className="ps-sub">
+          <p role="alert" className="m-0 mb-2">Couldn’t read this preset from your Nord: {errorForEntry}</p>
+          <Button variant="secondary" onClick={() => setRetry((n) => n + 1)}>Try again</Button>
+        </div>
+      ) : needsPull && !pulledBytes ? (
+        <p role="status" className="ps-sub">Reading this preset from your Nord…</p>
+      ) : <PresetPanel bytes={entry.bytes ?? pulledBytes} name={entry.name} />}
     </div>
   );
 }

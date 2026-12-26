@@ -5,6 +5,7 @@ import { countFoundOn } from '../../lib/library/found-on';
 import { useDevice } from '../../lib/device/DeviceContext';
 import { useLibraryData } from '../../lib/library/LibraryContext';
 import { usePresetsData } from '../../lib/library/PresetsContext';
+import { useSongsData } from '../../lib/library/SongsContext';
 import { useSamplesData } from '../../lib/library/SamplesContext';
 import { usePianosData } from '../../lib/library/PianosContext';
 import { useFolderOptional } from '../../lib/folder/FolderContext';
@@ -21,14 +22,15 @@ export function useRailData() {
   const live = !!useDevice().session;
   const { rows: programs, source: activeSource, clearFilters, setSource } = useLibraryData();
   const presets = usePresetsData().rows.length;
+  const songs = useSongsData().rows.length;
   const samples = useSamplesData().rows.length;
   const pianos = usePianosData().rows.length;
   const hasFolder = !!useFolderOptional()?.folderName;
   const { status: cloudStatus, takenAt } = useLatestSnapshot();
 
   const counts: Record<CategoryId, number> = useMemo(
-    () => ({ programs: programs.length, presets, samples, pianos }),
-    [programs.length, presets, samples, pianos],
+    () => ({ programs: programs.length, presets, songs, samples, pianos }),
+    [programs.length, presets, songs, samples, pianos],
   );
   const sources: SourceItem[] = useMemo(() => {
     // A sound found on two sources counts under both: the rail says where things are found.

@@ -22,7 +22,7 @@ export interface PresetEntry extends FoundOn {
   kind: PresetKind;
   /** The file type, e.g. ".ns3y": which Stage the preset is for, at a glance. */
   typeLabel?: string;
-  /** The Stage model the preset is for (a device preset: Stage 4). */
+  /** The Stage model the preset is for (on the Nord: from the file's own tag). */
   generation?: PresetGeneration;
   slot?: string;         // device — "A:26"
   size?: number;         // folder — byte length
@@ -43,7 +43,7 @@ function presetFormat(tag: string): Pick<PresetEntry, 'typeLabel' | 'generation'
 
 const KIND_ORDER: PresetKind[] = ['organ-preset', 'piano-preset', 'synth-preset'];
 
-/** The file extension a preset of each kind is saved and kept under when its bytes don't say (device presets are Stage-4-only: ns4o/n/y). */
+/** The file extension a preset of each kind falls back to when the file says nothing (e.g. bytes with no tag, and a device entry whose fourcc is not a preset tag): Stage 4's ns4o/n/y. */
 const PRESET_EXT: Record<PresetKind, string> = {
   'organ-preset': 'ns4o', 'piano-preset': 'ns4n', 'synth-preset': 'ns4y',
 };
@@ -81,6 +81,11 @@ export function presetEntryFromImport(rec: { id: string; name: string; bytes: Ui
   return { id: rec.id, name: programNameFromFilename(rec.name) ?? rec.name, source: 'local', kind, ...presetFormat(tag), size: rec.bytes.length, bytes: rec.bytes };
 }
 
+/** A file tag when it names this kind of preset (Stage 4 `ns4o`/`ns4n`/`ns4y`, Stage 3 `ns3y`, Stage 2 `ns2s`); else the kind's own extension. */
+function presetTagOf(kind: PresetKind, tag: string | undefined): string {
+  return tag && presetKindForTag(tag) === kind ? tag : PRESET_EXT[kind];
+}
+
 /** Map the device's enumerated preset partitions into nord entries. */
 export function presetEntriesFromDevice(
   groups: { kind: PresetKind; partition: number; entries: ProgramEntry[] }[],
@@ -90,7 +95,7 @@ export function presetEntriesFromDevice(
       const slot = formatDeviceSlot(e.bank, e.slot);
       return {
         id: `nord-preset:${g.partition}:${slot}`, name: e.name, source: 'nord' as const, kind: g.kind,
-        ...presetFormat(PRESET_EXT[g.kind]), slot, device: e, partition: g.partition,
+        ...presetFormat(presetTagOf(g.kind, e.fourcc)), slot, device: e, partition: g.partition,
       };
     })));
 }

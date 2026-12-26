@@ -46,6 +46,18 @@ describe('preset-entries', () => {
     expect(filterPresets(all, 'all', 'all', '', 'Stage 3').map((e) => e.name)).toEqual(['Three']);
   });
 
+  it('marks a preset on the Nord with its own file type and Stage model (Stage 3 ns3y, Stage 2 ns2s)', () => {
+    const out = presetEntriesFromDevice([
+      { kind: 'synth-preset', partition: 8, entries: [dev({ name: 'Lead', fourcc: 'ns3y' })] },
+      { kind: 'synth-preset', partition: 7, entries: [dev({ name: 'Pad', fourcc: 'ns2s' })] },
+      { kind: 'organ-preset', partition: 7, entries: [dev({ name: 'Drawbars', fourcc: 'ns4p' })] }, // no preset tag: the kind's own extension
+    ]);
+    expect(out.map((e) => [e.typeLabel, e.generation])).toEqual([
+      ['.ns3y', 'Stage 3'], ['.ns2s', 'Stage 2'], ['.ns4o', 'Stage 4'],
+    ]);
+    expect(filterPresets(out, 'nord', 'all', '', 'Stage 3').map((e) => e.name)).toEqual(['Lead']);
+  });
+
   it('tags a bundle-sourced preset (id contains !) as source=backup', () => {
     const out = presetEntriesFromScanned([
       { id: 'folder:Backup.ns4b!Organ Preset/Bank 1/X.ns4o', name: 'X', path: 'Backup.ns4b → Organ Preset/Bank 1/X.ns4o', tag: 'ns4o', kind: 'organ-preset', bytes: new Uint8Array(10) },

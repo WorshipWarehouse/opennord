@@ -4,7 +4,7 @@ import type { Capabilities } from '../../lib/capabilities/types';
 
 /** Route paths the shell can navigate to — kept in sync with the route tree in router.tsx. */
 export type NavTo =
-  | '/library' | '/library/programs' | '/library/pianos' | '/library/samples' | '/library/presets'
+  | '/library' | '/library/programs' | '/library/pianos' | '/library/samples' | '/library/presets' | '/library/songs'
   | '/device' | '/compatibility' | '/contribute' | '/about' | '/dev/inspect' | '/dev/decode' | '/dev/kit';
 
 export interface Dest { to: NavTo; label: string }

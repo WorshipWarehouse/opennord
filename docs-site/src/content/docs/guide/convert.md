@@ -42,3 +42,6 @@ Manager.
 
 The conversion hasn't been compared by ear on a real Stage 4 yet. If something
 sounds clearly wrong, [let us know](https://github.com/simonflore/opennord/issues/new).
+
+To rebuild a Stage 3 program or synth preset in MainStage instead, see
+[Convert to MainStage](/docs/guide/mainstage/).
