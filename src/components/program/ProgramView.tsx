@@ -16,6 +16,7 @@ import { DecodedProgramView } from './DecodedProgramView';
 import { Ns3ProgramView } from './Ns3ProgramView';
 import { Ns2ProgramView } from './Ns2ProgramView';
 import { ConvertToStage4 } from './ConvertToStage4';
+import { ConvertToMainStage } from './ConvertToMainStage';
 import { decodedProgramFor } from '../../lib/presenters';
 import { identifyNordFile } from '../../lib/clavia/nord-file';
 import { ProgramExtern } from './ProgramExtern';
@@ -64,6 +65,7 @@ export function ProgramView({ program }: { program: NordProgram }) {
     if (programTag === 'ns3f') {
       return (
         <>
+          <ConvertToMainStage kind="program" bytes={program.bytes} name={program.name} />
           <ConvertToStage4 bytes={program.bytes} name={program.name} />
           <Ns3ProgramView bytes={program.bytes} name={program.name} />
         </>

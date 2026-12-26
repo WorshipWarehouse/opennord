@@ -36,6 +36,14 @@ const community = { community: { available: true }, auth: { ...localAuth, availa
 const browseOnly = { community: { available: true, optIn: { on: true, set: () => {} } } };
 
 describe('PresetInspector', () => {
+  it('offers Convert to MainStage for a readable Stage 3 synth preset, not for one it cannot open', () => {
+    render(<PresetInspector entry={{ ...file, id: 'folder:Pad.ns3y', name: 'Pad', bytes: synthPreset }} session={null} />);
+    expect(screen.getByRole('button', { name: 'Convert to MainStage' })).toBeInTheDocument();
+    cleanup();
+    render(<PresetInspector entry={file} session={null} />);
+    expect(screen.queryByRole('button', { name: 'Convert to MainStage' })).not.toBeInTheDocument();
+  });
+
   it('shares a preset file to the community, opening the share form on it', () => {
     render(<CapabilitiesProvider value={community}><PresetInspector entry={file} session={null} /></CapabilitiesProvider>);
     fireEvent.keyDown(screen.getByRole('button', { name: 'More actions' }), { key: 'Enter' });

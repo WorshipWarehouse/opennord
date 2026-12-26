@@ -121,7 +121,7 @@ export function PresetInspector({ entry, session, cloud, onKeepCopy }: {
         </div>
       ) : needsPull && !pulledBytes ? (
         <p role="status" className="ps-sub">Reading this preset from your Nord…</p>
-      ) : <PresetPanel bytes={entry.bytes ?? pulledBytes} />}
+      ) : <PresetPanel bytes={entry.bytes ?? pulledBytes} name={entry.name} />}
     </div>
   );
 }

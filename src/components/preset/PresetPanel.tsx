@@ -8,6 +8,7 @@ import { FxPanel } from '@/components/program/FxPanel';
 import { ParamsDrawer, type ParamsDrawerGroup } from '@/components/program/AllParamsDrawer';
 import { useResolvedSampleNames } from '@/components/program/BandedProgramView';
 import { readSynthPreset, type SynthPresetRead } from '@/lib/synth-preset';
+import { ConvertToMainStage } from '@/components/program/ConvertToMainStage';
 
 /**
  * A preset's sound, from its file: a Stage 4 organ/piano/synth preset drawn as
@@ -16,12 +17,23 @@ import { readSynthPreset, type SynthPresetRead } from '@/lib/synth-preset';
  * Without bytes (a preset still on the Nord) or for one no reader takes, a line
  * saying so.
  */
-export function PresetPanel({ bytes }: { bytes?: Uint8Array }) {
+export function PresetPanel({ bytes, name }: { bytes?: Uint8Array; name?: string }) {
   const decoded = useMemo(() => (bytes ? parseNs4Preset(bytes) : null), [bytes]);
   const synth = useMemo(() => (bytes && !decoded ? readSynthPreset(bytes) : null), [bytes, decoded]);
   const voices = useMemo(() => (decoded ? presetVoices(decoded) : []), [decoded]);
   const stacked = voices.length > 1;
-  if (synth) return <SynthPresetPanel preset={synth} />;
+  if (synth) {
+    return (
+      <>
+        {bytes && synth.model === 'Nord Stage 3' && synth.card && (
+          <div style={{ marginBottom: 12 }}>
+            <ConvertToMainStage kind="preset" bytes={bytes} name={name} />
+          </div>
+        )}
+        <SynthPresetPanel preset={synth} />
+      </>
+    );
+  }
   if (!decoded) {
     return <p className="ps-sub">This preset is recognized but not opened in detail — OpenNord lists and moves presets without decoding them.</p>;
   }
